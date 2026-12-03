@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배포·DB 마인드맵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분한 학습 자료, 한눈에 보는 지도
+   IDEA: 노트북 마인드맵처럼 가지를 눌러 펼치는 지도
+   PICTURE: 화면 전체를 채우는 가로 트리
+   COLOUR and TYPE: 흰 바탕, 가지별 4색, Noto Sans KR
+   LAYOUT: 얇은 제목 띠 + 조작 버튼 + 전체 화면 트리 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#16181d,#e9ebef);--mute:light-dark(#5d6370,#a3a9b5);--line:light-dark(#c9cdd6,#3a3f4a);--strip:light-dark(#1240e0,#1b2a66);
+--A:light-dark(#ece9fd,#2b2650);--Ab:light-dark(#7f77dd,#a59ef0);
+--B:light-dark(#dff5ee,#173a31);--Bb:light-dark(#1d9e75,#5dcaa5);
+--C:light-dark(#fdebdc,#43291a);--Cb:light-dark(#d8742f,#f0a26b);
+--D:light-dark(#fbe6f0,#40202f);--Db:light-dark(#d4537e,#ee93b1);
+--R:light-dark(#dce5ff,#1d2b5c);--Rb:light-dark(#1240e0,#8aa4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--strip);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+h1{font-size:22px;margin:0;font-weight:700}
+header p{margin:0;font-size:14px;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px max(4vw,16px);border-bottom:1px solid var(--line)}
+button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}button:focus-visible{outline:2px solid var(--Rb);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:auto;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#map{touch-action:none;width:100%;height:calc(100vh - 190px);min-height:520px;display:block;cursor:grab}
+#map:active{cursor:grabbing}
+.node rect{stroke-width:1}
+.node text{font-size:13px;fill:var(--ink);dominant-baseline:central}
+.node.d0 text{font-size:15px;font-weight:700}
+.node.d1 text{font-size:14px;font-weight:700}
+.node.d2 text{font-weight:500}
+.node .tg{font-size:12px;fill:var(--mute)}
+.node{cursor:pointer}
+.link{fill:none;stroke-width:1.4;opacity:.75}
+.hint{font-size:13px;color:var(--mute);padding:0 max(4vw,16px) 8px}
+</style>
+</head>
+<body>
+<header><h1>내 앱, 어디에 어떻게 올릴까?</h1><p>개발 환경별 배포처 · DB 선택 · 개발 순서 · 연결과 보안</p></header>
+<div class="bar">
+<button id="ex">모두 펼치기</button><button id="co">처음 상태로</button><button id="fit">화면에 맞추기</button>
+<div class="legend"><span><i style="background:var(--Ab)"></i>먼저 확인할 것</span><span><i style="background:var(--Bb)"></i>DB 고르기</span><span><i style="background:var(--Cb)"></i>개발 환경별 배포</span><span><i style="background:var(--Db)"></i>연결과 보안</span></div>
+</div>
+<div class="hint">가지를 누르면 펼쳐지고 접혀요. 드래그로 이동, 휠·두 손가락으로 확대할 수 있어요.</div>
+<svg id="map" role="img" aria-label="개발 환경별 배포와 DB 선택 마인드맵"></svg>
+
+<script>
+{
+const T=(n,...c)=>c.length?{n,c}:{n};
+const data=T("내 앱, 어디에 어떻게 올릴까?",
+ {n:"A. 먼저 확인할 것",g:"A",c:[
+  T("정적 vs 동적",
+    T("정적: 누가 열어도 같은 화면"),T("예: 포트폴리오, HTML 차트, 리포트"),
+    T("동적: 입력하면 결과가 바뀌는 화면"),T("예: 챗봇, 모델 예측, 로그인, 댓글")),
+  T("서버가 필요한 경우",
+    T("ChatGPT(OpenAI) API를 쓴다"),T("코랩의 Python 코드가 웹에서 돌아야 한다"),
+    T("방문자가 쓴 글을 저장해서 보여 준다 → DB"),T("모두 아니면 → GitHub Pages로 끝")),
+  T("데이터를 남겨야 하나?",
+    T("무료 배포 서버는 재시작하면 파일이 사라짐"),T("남길 데이터는 외부 DB에 둔다"))]},
+ {n:"B. DB 고르기",g:"B",c:[
+  T("RDB · 오래 두는 중요한 데이터",
+    T("예: 회원, 주문, 기사 목록"),T("Supabase · Neon · Render Postgres(30일)"),
+    T("GCP: Cloud SQL for PostgreSQL / AlloyDB"),T("AWS: Amazon RDS for PostgreSQL / Aurora"),
+    T("테이블 구조를 먼저 정해야 함")),
+  T("NoSQL · 잠깐 쓰고 사라지는 데이터",
+    T("예: 대화 기록, 세션, 캐시"),T("Firebase(Firestore) · MongoDB Atlas · Redis(Upstash)"),
+    T("AWS: DynamoDB · ElastiCache"),T("GCP: Firestore · Memorystore"),
+    T("첫 데이터를 넣으면 자동 생성 · TTL로 자동 삭제")),
+  T("VectorDB · 비슷한 내용 찾기",
+    T("예: RAG 문서 검색"),T("앱 안: Chroma · FAISS"),
+    T("DB 확장: pgvector(Supabase·Neon) · MongoDB Atlas Vector Search"),
+    T("전용: Pinecone · Qdrant · Weaviate · Zilliz(Milvus)"),
+    T("GCP: Vertex AI Vector Search"),T("AWS: OpenSearch Service · S3 Vectors"))]},
+ {n:"C. 개발 환경별 배포와 순서",g:"C",c:[
+  T("HTML만",T("GitHub Pages"),T("HTML 작성 → 업로드 → Pages 켜기 → 주소 확인")),
+  T("React · DB 없음",T("Render Static Site(무료, 잠들지 않음)"),T("GitHub Pages · Vercel"),T("개발 → npm run build → push → Static Site 연결")),
+  T("React · github.io + Supabase/Firebase",T("서버 없이 DB 사용"),T("DB 생성 → 테이블 → RLS 켜기 → Policy → 앱 → 배포")),
+  T("React + 내 API",T("Render Static Site + Render Web Service"),T("무료 Web Service는 15분 요청 없으면 잠듦")),
+  T("Streamlit 대시보드",T("Streamlit Community Cloud + Supabase·Neon"),T("DB 생성 → Secrets에 접속 주소 → 테이블 → 앱 → 배포")),
+  T("FastAPI·Flask API",T("Render Web Service"),T("+ Render Postgres · Supabase")),
+  T("RAG 챗봇·AI Agent",T("벡터를 앱 메모리에(Chroma) → 바로 배포, 재시작하면 다시 생성"),T("외부 VectorDB(pgvector·Pinecone) → 계속 재사용"),T("대화 기록 → NoSQL + TTL")),
+  T("회사 서비스 규모",T("GCP: Cloud Run + Cloud SQL"),T("AWS: ECS·EC2 + RDS"))]},
+ {n:"D. 연결과 보안",g:"D",c:[
+  T("DB별 개발 순서",
+    T("RDB: DB 서버 생성 → 접속 주소 → 테이블 생성 → 코드 → 배포"),
+    T("NoSQL: 프로젝트 생성 → 바로 코드"),
+    T("Chroma: 코드만으로 시작"),T("Pinecone: 인덱스 먼저(차원 맞추기)"),T("pgvector: CREATE EXTENSION vector")),
+  T("★ Python으로 RDB 연결 (JDBC 대응)",
+    T("DB-API 2.0 ↔ JDBC"),T("psycopg · PyMySQL · python-oracledb · sqlite3 ↔ JDBC 드라이버"),
+    T("SQLAlchemy ↔ JPA·Hibernate"),T("Alembic ↔ Flyway·Liquibase"),
+    T("CREATE TABLE IF NOT EXISTS · create_all()"),T("DB 서버 자체는 콘솔에서 먼저 만든다")),
+  T("★ 원격 DB 연결 3가지 관문",
+    T("① 접속 주소 postgresql://아이디:비번@주소:5432/DB"),
+    T("② 네트워크 허용: Supabase·Neon 기본 허용"),T("Cloud SQL: 승인된 네트워크 / Auth Proxy"),T("RDS: 보안 그룹 5432 포트 + 퍼블릭 액세스"),
+    T("③ 계정 권한: CREATE 권한")),
+  T("키 보관 규칙",T("비밀번호·service_role key → Secrets·환경변수에만"),T("공개 키(anon key) → 브라우저에 보임 → 보안 규칙 필수")),
+  T("★ Supabase RLS / Firebase Security Rules",
+    T("행마다 누가 읽고 쓸지 정하는 규칙"),T("꺼져 있으면 공개 키로 전체 데이터 접근 가능"),
+    T("SQL·코드로 만든 테이블은 직접 켜기"),T("Policy가 없으면 조회 0건"),T("서버 키로 접속하면 RLS를 무시"))]}
+);
+
+
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("map");
+const g=document.createElementNS(NS,"g");svg.appendChild(g);
+let uid=0;
+(function prep(n,d,grp,par){n.depth=d;n.grp=n.g||grp;n.id=uid++;n.par=par;n.kids=n.c||[];n.open=d<2;n.kids.forEach(k=>prep(k,d+1,n.grp,n))})(data,0,"R",null);
+const meas=document.createElementNS(NS,"text");meas.setAttribute("visibility","hidden");svg.appendChild(meas);
+function width(n){const fs=n.depth===0?15:n.depth===1?14:13,fw=n.depth<2?700:n.depth===2?500:400;meas.setAttribute("font-size",fs);meas.setAttribute("font-weight",fw);meas.textContent=n.n;return meas.getComputedTextLength()+22}
+(function w(n){n.w=width(n);n.kids.forEach(w)})(data);
+const ROW=34,GAP=48;
+let tx=20,ty=20,k=1;
+function apply(){g.setAttribute("transform",`translate(${tx},${ty}) scale(${k})`)}
+function layout(){
+  const vis=[];const maxW=[];
+  (function walk(n){vis.push(n);maxW[n.depth]=Math.max(maxW[n.depth]||0,n.w);if(n.open)n.kids.forEach(walk)})(data);
+  const off=[0];for(let i=1;i<maxW.length;i++)off[i]=off[i-1]+maxW[i-1]+GAP;
+  let row=0,last=null;
+  (function pos(n){const kids=n.open?n.kids:[];
+    if(!kids.length){if(last&&last.depth===1&&n.depth>=1&&last!==n)row+=0;n.y=row*ROW;row++;last=n}
+    else{kids.forEach(pos);n.y=(kids[0].y+kids[kids.length-1].y)/2}
+    if(n.depth===1)row+=0.4;
+    n.x=off[n.depth]})(data);
+  return vis;
+}
+const col=v=>`var(--${v})`;
+function draw(){
+  const vis=layout();g.innerHTML="";
+  const lg=document.createElementNS(NS,"g");g.appendChild(lg);
+  vis.forEach(n=>{if(n.par){const p=n.par,x1=p.x+p.w,y1=p.y,x2=n.x,y2=n.y,m=(x1+x2)/2;
+    const path=document.createElementNS(NS,"path");path.setAttribute("class","link");path.setAttribute("stroke",col(n.grp+"b"));
+    path.setAttribute("d",`M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`);lg.appendChild(path)}});
+  vis.forEach(n=>{
+    const has=n.kids.length>0,ng=document.createElementNS(NS,"g");
+    ng.setAttribute("class","node d"+Math.min(n.depth,3));ng.setAttribute("transform",`translate(${n.x},${n.y})`);
+    const r=document.createElementNS(NS,"rect");r.setAttribute("rx",8);r.setAttribute("y",-13);r.setAttribute("height",26);r.setAttribute("width",n.w);
+    const box=n.depth<3||has;r.setAttribute("fill",box?col(n.grp):"transparent");r.setAttribute("stroke",box?col(n.grp+"b"):"transparent");ng.appendChild(r);
+    const t=document.createElementNS(NS,"text");t.setAttribute("x",11);t.textContent=n.n;ng.appendChild(t);
+    if(has&&n.depth>0){const a=document.createElementNS(NS,"text");a.setAttribute("class","tg");a.setAttribute("x",n.w+6);a.textContent=n.open?"◂":"▸";ng.appendChild(a);
+      ng.setAttribute("tabindex","0");ng.setAttribute("role","button");ng.setAttribute("aria-expanded",n.open);
+      const tog=()=>{n.open=!n.open;draw()};
+      ng.addEventListener("click",e=>{if(!moved)tog()});ng.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tog()}})}
+    else ng.style.cursor="default";
+    g.appendChild(ng)});
+}
+function fit(){const b=g.getBBox(),W=svg.clientWidth,H=svg.clientHeight;
+  k=Math.min(1.1,Math.max(.25,Math.min((W-40)/b.width,(H-40)/b.height)));
+  tx=(W-b.width*k)/2-b.x*k;ty=(H-b.height*k)/2-b.y*k;apply()}
+let drag=null,moved=false;
+svg.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,tx,ty};moved=false});
+svg.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId)}tx=drag.tx+dx;ty=drag.ty+dy;apply()});
+const end=()=>{drag=null;setTimeout(()=>moved=false,0)};
+svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  const nk=Math.min(2.5,Math.max(.25,k*Math.exp(-e.deltaY*0.0015)));tx=mx-(mx-tx)*nk/k;ty=my-(my-ty)*nk/k;k=nk;apply()},{passive:false});
+const setAll=o=>(function s(n){if(n.kids.length&&n.depth>0)n.open=o;n.kids.forEach(s)})(data);
+const reset=()=>(function s(n){n.open=n.depth<2;n.kids.forEach(s)})(data);
+draw();fit();
+document.getElementById("ex").onclick=()=>{setAll(true);draw();const b=g.getBBox();k=0.85;tx=20-b.x*k;ty=20-b.y*k;apply()};
+document.getElementById("co").onclick=()=>{reset();draw();fit()};
+document.getElementById("fit").onclick=fit;
+}
+</script>
+</body>
+</html>
